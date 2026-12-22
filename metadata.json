@@ -1,0 +1,6 @@
+{
+  "name": "TurnoBarber",
+  "description": "Plataforma SaaS multi-tenant para gestión de citas, turnos en tiempo real y reservas online de barberías en Venezuela.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
