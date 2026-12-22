@@ -1,15 +1,61 @@
 import React, { useState } from 'react';
-import { ArrowRight, CalendarCheck, Clock, ShieldCheck, Scissors, Smartphone, Zap } from 'lucide-react';
+import {
+  ArrowRight,
+  CalendarCheck,
+  Check,
+  ChevronDown,
+  Clock,
+  MessageCircle,
+  ShieldCheck,
+  Scissors,
+  Smartphone,
+  Zap,
+} from 'lucide-react';
 import { navigateTo } from '../lib/router';
-import { slugifyBarbershop } from '../lib/venezuela';
+import { ADMIN_WHATSAPP, buildWhatsAppLink, slugifyBarbershop } from '../lib/venezuela';
 
 const HERO_IMAGE = '/src/assets/images/hero_barbershop_dark_1797974303527.jpg';
 const CRAFT_IMAGE = '/src/assets/images/barber_craft_fade_1797974303816.jpg';
 const TOOLS_IMAGE = '/src/assets/images/barber_tools_brass_1797974304949.jpg';
 
+const FAQS = [
+  {
+    q: '¿Mis clientes tienen que descargar alguna app o crear cuenta?',
+    a: 'No. Abren tu enlace o escanean el QR en tu espejo, eligen barbero, servicio y hora en formato 12 horas (AM/PM), colocan su nombre y WhatsApp, y reciben su ticket en menos de 30 segundos.',
+  },
+  {
+    q: '¿Funciona para barberías con varios barberos?',
+    a: 'Sí. Cada barbero tiene su agenda independiente con control de choques según la duración de cada servicio, hora de almuerzo y citas en silla. El dueño puede ver todos los turnos juntos o filtrar por barbero.',
+  },
+  {
+    q: '¿Cómo funciona el aviso automático al siguiente cliente?',
+    a: 'Cuando terminas un corte y tocas "Terminar corte", el panel abre al instante el enlace directo a WhatsApp del siguiente cliente en cola con el mensaje listo para enviar, sin bloqueos en navegadores móviles.',
+  },
+  {
+    q: '¿Puedo llevar el control en dólares y Bolívares (tasa BCV)?',
+    a: 'Sí. En la pestaña Caja y BCV ingresas la tasa del día y el porcentaje de comisión de tus barberos. El sistema calcula ingresos totales, ticket promedio, comisión por barbero y te deja exportar todo en CSV.',
+  },
+  {
+    q: '¿Cómo activo y renuevo la mensualidad?',
+    a: 'Registras tu barbería en línea y al enviar el comprobante por WhatsApp (Pago Móvil o Zelle) te activamos la agenda por 30 días continuos desde el panel administrador.',
+  },
+];
+
+const PLAN_FEATURES = [
+  'Enlace público personalizado (/b/tu-barberia) y código QR descargable para imprimir',
+  'Agenda en tiempo real en formato normal de 12 horas (AM/PM)',
+  'Barberos y servicios ilimitados con cálculo automático de choques',
+  'Configuración inicial automática con IA a partir de un párrafo',
+  'Cola "Modo Silla" con aviso directo por WhatsApp (+58) al siguiente cliente',
+  'Caja diaria con tasa BCV (USD y Bs.), comisiones y exportación CSV',
+  'Bloqueo rápido de horas y registro de clientes sin cita',
+  'Descarga de cita al calendario (.ics) en el ticket del cliente',
+];
+
 export function HomePage() {
   const [quickSlug, setQuickSlug] = useState('');
   const [imgFailed, setImgFailed] = useState<Record<string, boolean>>({});
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
 
   const handleOpenBooking = (e: React.FormEvent) => {
     e.preventDefault();
@@ -17,6 +63,11 @@ export function HomePage() {
     if (!clean) return;
     navigateTo(`/b/${clean}`);
   };
+
+  const salesWaLink = buildWhatsAppLink(
+    ADMIN_WHATSAPP,
+    '¡Hola! Quiero activar TurnoBarber para mi barbería. ¿Me envías los datos de pago mensual?'
+  );
 
   return (
     <main className="bg-[#0B0B0D] text-[#F4F3EF]">
@@ -31,7 +82,7 @@ export function HomePage() {
               Control total de cada silla y cada turno.
             </h1>
             <p className="mt-5 text-base sm:text-lg text-[#A1A1AA] leading-relaxed max-w-xl">
-              Tus clientes reservan en tres toques desde su teléfono sin crear cuentas. Tu equipo gestiona la fila en vivo y avisa al siguiente cliente por WhatsApp al instante.
+              Tus clientes reservan en tres toques desde su teléfono sin crear cuentas. Tu equipo gestiona la fila en vivo, lleva la caja en USD y Bs., y avisa al siguiente cliente por WhatsApp al instante.
             </p>
 
             <div className="mt-8 flex flex-col sm:flex-row gap-3">
@@ -109,6 +160,44 @@ export function HomePage() {
         </div>
       </section>
 
+      {/* How it Works (3 steps) */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 border-t border-[#26262E]">
+        <p className="text-xs font-medium text-[#E5B45B] mb-2">Puesta en marcha rápida</p>
+        <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#F4F3EF] mb-8">
+          Lista para recibir clientes en tres pasos
+        </h2>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="pt-5 border-t border-[#26262E]">
+            <p className="font-display text-3xl font-bold text-[#E5B45B] tabular-nums mb-2">01</p>
+            <h3 className="font-display text-2xl font-bold text-[#F4F3EF] mb-1.5">
+              Configura con IA en 1 minuto
+            </h3>
+            <p className="text-sm text-[#A1A1AA] leading-relaxed">
+              Escribe cuántos barberos tienes, tu horario (AM/PM) y tus precios. El asistente rellena todo automáticamente por ti.
+            </p>
+          </div>
+          <div className="pt-5 border-t border-[#26262E]">
+            <p className="font-display text-3xl font-bold text-[#E5B45B] tabular-nums mb-2">02</p>
+            <h3 className="font-display text-2xl font-bold text-[#F4F3EF] mb-1.5">
+              Comparte tu enlace o QR
+            </h3>
+            <p className="text-sm text-[#A1A1AA] leading-relaxed">
+              Pega tu link en Instagram, envíalo por WhatsApp o descarga el QR para imprimirlo y colocarlo en cada espejo.
+            </p>
+          </div>
+          <div className="pt-5 border-t border-[#26262E]">
+            <p className="font-display text-3xl font-bold text-[#E5B45B] tabular-nums mb-2">03</p>
+            <h3 className="font-display text-2xl font-bold text-[#F4F3EF] mb-1.5">
+              Controla la silla y la caja
+            </h3>
+            <p className="text-sm text-[#A1A1AA] leading-relaxed">
+              Avisa al siguiente cliente por WhatsApp con un toque, reprograma turnos y consulta tu cierre diario en USD y Bs.
+            </p>
+          </div>
+        </div>
+      </section>
+
       {/* Four Access Modules */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 border-t border-[#26262E]">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
@@ -173,10 +262,10 @@ export function HomePage() {
             <div>
               <Clock className="w-5 h-5 text-[#D4A044] mb-4" />
               <h3 className="font-display text-2xl font-bold text-[#F4F3EF] mb-2">
-                Modo Silla en vivo
+                Modo Silla y Caja
               </h3>
               <p className="text-sm text-[#A1A1AA] leading-relaxed">
-                Cola sincronizada en tiempo real. Al terminar un corte, envía aviso directo por WhatsApp al próximo cliente.
+                Cola en vivo, aviso WhatsApp al siguiente, QR descargable, caja con tasa BCV y comisiones por barbero.
               </p>
             </div>
             <span className="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold text-[#E5B45B] group-hover:translate-x-0.5 transition-transform">
@@ -195,7 +284,7 @@ export function HomePage() {
                 Panel Super-Admin
               </h3>
               <p className="text-sm text-[#A1A1AA] leading-relaxed">
-                Activa o suspende barberías, confirma pagos sumando 30 días de vigencia y copia sus enlaces públicos.
+                Activa barberías, suma +30 días por pago, proyecta tu MRR mensual y envía recordatorios de cobro.
               </p>
             </div>
             <span className="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold text-[#E5B45B] group-hover:translate-x-0.5 transition-transform">
@@ -206,7 +295,7 @@ export function HomePage() {
       </section>
 
       {/* Editorial Feature Pair */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16 border-t border-[#26262E]">
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 border-t border-[#26262E]">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch">
           <div className="bg-[#141418] border border-[#26262E] rounded-2xl overflow-hidden flex flex-col">
             <div className="aspect-[4/3] w-full bg-[#1C1C22] overflow-hidden">
@@ -264,8 +353,111 @@ export function HomePage() {
         </div>
       </section>
 
+      {/* Commercial Pricing Section */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 border-t border-[#26262E]">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <div className="lg:col-span-5">
+            <p className="text-xs font-medium text-[#E5B45B] mb-2">Plan único sin comisiones</p>
+            <h2 className="font-display text-4xl sm:text-5xl font-bold text-[#F4F3EF] leading-tight">
+              Todo lo que tu barbería necesita para vender más
+            </h2>
+            <p className="mt-4 text-sm sm:text-base text-[#A1A1AA] leading-relaxed">
+              Sin cobros por cita ni porcentajes por reserva. Pagas una mensualidad fija y disfrutas de soporte directo por WhatsApp.
+            </p>
+          </div>
+
+          <div className="lg:col-span-7 bg-[#141418] border border-[#D4A044]/45 rounded-2xl p-6 sm:p-8">
+            <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 pb-6 border-b border-[#26262E]">
+              <div>
+                <h3 className="font-display text-3xl font-bold text-[#F4F3EF]">
+                  Plan Mensual Barbería
+                </h3>
+                <p className="text-xs text-[#A1A1AA] mt-1">
+                  Pago Móvil o Zelle · Activación inmediata por 30 días
+                </p>
+              </div>
+              <div className="flex items-baseline gap-1.5">
+                <span className="font-display text-5xl font-bold text-[#E5B45B] tabular-nums">
+                  $15
+                </span>
+                <span className="text-sm text-[#A1A1AA]">/ mes</span>
+              </div>
+            </div>
+
+            <ul className="py-6 grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm text-[#D4D4D8]">
+              {PLAN_FEATURES.map((feat) => (
+                <li key={feat} className="flex items-start gap-2.5">
+                  <Check className="w-4 h-4 text-[#E5B45B] shrink-0 mt-0.5" />
+                  <span>{feat}</span>
+                </li>
+              ))}
+            </ul>
+
+            <div className="flex flex-col sm:flex-row gap-3 pt-2">
+              <button
+                type="button"
+                onClick={() => navigateTo('/registro')}
+                className="flex-1 inline-flex items-center justify-center gap-2 min-h-[50px] px-6 bg-[#D4A044] text-[#0B0B0D] font-bold text-sm rounded-xl hover:bg-[#E5B45B] active:scale-[0.98] transition-all cursor-pointer"
+              >
+                Registrar mi barbería
+                <ArrowRight className="w-4 h-4" />
+              </button>
+              <a
+                href={salesWaLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 min-h-[50px] px-5 bg-[#1C1C22] border border-[#26262E] text-[#86EFAC] font-semibold text-sm rounded-xl hover:border-[#22C55E]/60 transition-colors whitespace-nowrap"
+              >
+                <MessageCircle className="w-4 h-4" />
+                Hablar por WhatsApp
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* FAQ Accordion */}
+      <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-14 border-t border-[#26262E]">
+        <div className="text-center mb-10">
+          <p className="text-xs font-medium text-[#E5B45B] mb-2">Dudas frecuentes</p>
+          <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#F4F3EF]">
+            Preguntas antes de empezar
+          </h2>
+        </div>
+
+        <div className="divide-y divide-[#26262E] border-y border-[#26262E]">
+          {FAQS.map((item, idx) => {
+            const isOpen = openFaq === idx;
+            return (
+              <div key={item.q}>
+                <button
+                  type="button"
+                  onClick={() => setOpenFaq(isOpen ? null : idx)}
+                  aria-expanded={isOpen}
+                  className="w-full py-5 flex items-center justify-between gap-4 text-left cursor-pointer group"
+                >
+                  <span className="text-base font-semibold text-[#F4F3EF] group-hover:text-[#E5B45B] transition-colors">
+                    {item.q}
+                  </span>
+                  <ChevronDown
+                    className={`w-5 h-5 text-[#A1A1AA] shrink-0 transition-transform duration-200 ${
+                      isOpen ? 'rotate-180 text-[#E5B45B]' : ''
+                    }`}
+                  />
+                </button>
+                {isOpen && (
+                  <p className="pb-5 text-sm text-[#A1A1AA] leading-relaxed max-w-3xl">
+                    {item.a}
+                  </p>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
       {/* Footer */}
-      <footer className="border-t border-[#26262E] py-8 mt-6">
+      <footer className="border-t border-[#26262E] py-8 mt-4">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#71717A]">
           <p>TurnoBarber · Gestión SaaS multi-tenant para barberías en Venezuela</p>
           <div className="flex items-center gap-5">

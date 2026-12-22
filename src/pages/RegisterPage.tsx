@@ -19,7 +19,9 @@ import {
   slugifyBarbershop,
 } from '../lib/venezuela';
 import { navigateTo } from '../lib/router';
+import { formatDisplayTime } from '../lib/scheduling';
 import { SupabaseNotice } from '../components/SupabaseNotice';
+import { TimeSelect12h } from '../components/TimeSelect12h';
 import { ParsedOnboardingConfig } from '../types/database';
 
 interface DraftBarber {
@@ -171,7 +173,7 @@ export function RegisterPage() {
       }
 
       setAiSuccess(
-        `Listo: se cargaron horarios (${cfg.open_time}–${cfg.close_time}), ${cfg.barbers.length} barbero(s) y ${cfg.services.length} servicio(s). Revisa y ajusta si lo necesitas.`
+        `Listo: se cargaron horarios (${formatDisplayTime(cfg.open_time)} a ${formatDisplayTime(cfg.close_time)}), ${cfg.barbers.length} barbero(s) y ${cfg.services.length} servicio(s). Revisa y ajusta si lo necesitas.`
       );
       setAiOpen(false);
     } catch (err: unknown) {
@@ -609,12 +611,11 @@ export function RegisterPage() {
               <label htmlFor="open-time" className="block text-xs font-medium text-[#A1A1AA] mb-1.5">
                 Apertura
               </label>
-              <input
+              <TimeSelect12h
                 id="open-time"
-                type="time"
                 value={openTime}
-                onChange={(e) => setOpenTime(e.target.value)}
-                className="w-full min-h-[46px] px-3 rounded-xl bg-[#0B0B0D] border border-[#26262E] text-sm font-mono text-[#F4F3EF] focus:outline-none focus:border-[#D4A044]"
+                onChange={setOpenTime}
+                ariaLabel="Hora de apertura"
               />
             </div>
 
@@ -622,12 +623,11 @@ export function RegisterPage() {
               <label htmlFor="close-time" className="block text-xs font-medium text-[#A1A1AA] mb-1.5">
                 Cierre
               </label>
-              <input
+              <TimeSelect12h
                 id="close-time"
-                type="time"
                 value={closeTime}
-                onChange={(e) => setCloseTime(e.target.value)}
-                className="w-full min-h-[46px] px-3 rounded-xl bg-[#0B0B0D] border border-[#26262E] text-sm font-mono text-[#F4F3EF] focus:outline-none focus:border-[#D4A044]"
+                onChange={setCloseTime}
+                ariaLabel="Hora de cierre"
               />
             </div>
 
@@ -635,12 +635,13 @@ export function RegisterPage() {
               <label htmlFor="break-start" className="block text-xs font-medium text-[#A1A1AA] mb-1.5">
                 Inicio almuerzo
               </label>
-              <input
+              <TimeSelect12h
                 id="break-start"
-                type="time"
                 value={breakStart}
-                onChange={(e) => setBreakStart(e.target.value)}
-                className="w-full min-h-[46px] px-3 rounded-xl bg-[#0B0B0D] border border-[#26262E] text-sm font-mono text-[#F4F3EF] focus:outline-none focus:border-[#D4A044]"
+                onChange={setBreakStart}
+                allowEmpty
+                emptyLabel="Sin almuerzo"
+                ariaLabel="Inicio de almuerzo"
               />
             </div>
 
@@ -648,12 +649,13 @@ export function RegisterPage() {
               <label htmlFor="break-end" className="block text-xs font-medium text-[#A1A1AA] mb-1.5">
                 Fin almuerzo
               </label>
-              <input
+              <TimeSelect12h
                 id="break-end"
-                type="time"
                 value={breakEnd}
-                onChange={(e) => setBreakEnd(e.target.value)}
-                className="w-full min-h-[46px] px-3 rounded-xl bg-[#0B0B0D] border border-[#26262E] text-sm font-mono text-[#F4F3EF] focus:outline-none focus:border-[#D4A044]"
+                onChange={setBreakEnd}
+                allowEmpty
+                emptyLabel="Sin almuerzo"
+                ariaLabel="Fin de almuerzo"
               />
             </div>
 
@@ -665,7 +667,7 @@ export function RegisterPage() {
                 id="slot-interval"
                 value={slotIntervalMin}
                 onChange={(e) => setSlotIntervalMin(e.target.value)}
-                className="w-full min-h-[46px] px-3 rounded-xl bg-[#0B0B0D] border border-[#26262E] text-sm font-mono text-[#F4F3EF] focus:outline-none focus:border-[#D4A044]"
+                className="w-full min-h-[46px] px-3 rounded-xl bg-[#0B0B0D] border border-[#26262E] text-sm font-medium tabular-nums text-[#F4F3EF] focus:outline-none focus:border-[#D4A044]"
               >
                 <option value="15">15 min</option>
                 <option value="20">20 min</option>
@@ -675,8 +677,13 @@ export function RegisterPage() {
               </select>
             </div>
           </div>
-          <p className="mt-3 text-xs text-[#71717A]">
-            Si trabajas horario corrido sin descanso, deja las horas de almuerzo vacías.
+          <p className="mt-3 text-xs text-[#A1A1AA]">
+            Horario configurado: <strong className="text-[#E5B45B]">{formatDisplayTime(openTime)} a {formatDisplayTime(closeTime)}</strong>
+            {breakStart && breakEnd ? (
+              <> · Almuerzo: <strong className="text-[#F4F3EF]">{formatDisplayTime(breakStart)} a {formatDisplayTime(breakEnd)}</strong></>
+            ) : (
+              <> · Horario corrido sin descanso</>
+            )}
           </p>
         </section>
 

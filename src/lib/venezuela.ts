@@ -60,7 +60,7 @@ export function getPublicBookingUrl(slug: string): string {
 }
 
 export const ADMIN_WHATSAPP =
-  (import.meta.env.VITE_ADMIN_WHATSAPP as string | undefined)?.trim() || '584141234567';
+  (import.meta.env?.VITE_ADMIN_WHATSAPP as string | undefined)?.trim() || '584141234567';
 
 export const ADMIN_PIN =
-  (import.meta.env.VITE_ADMIN_PIN as string | undefined)?.trim() || '2026';
+  (import.meta.env?.VITE_ADMIN_PIN as string | undefined)?.trim() || '2026';

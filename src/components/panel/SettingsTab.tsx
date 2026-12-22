@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { CheckCircle2, Loader2, Plus, Save, Trash2 } from 'lucide-react';
 import { getSupabaseClient } from '../../lib/supabase';
-import { normalizeTimeHHMM } from '../../lib/scheduling';
+import { formatDisplayTime, normalizeTimeHHMM } from '../../lib/scheduling';
+import { TimeSelect12h } from '../TimeSelect12h';
 import { Barber, Barbershop, Service } from '../../types/database';
 
 interface SettingsTabProps {
@@ -273,38 +274,30 @@ export function SettingsTab({
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-3.5">
           <div>
             <label className="block text-xs text-[#A1A1AA] mb-1">Apertura</label>
-            <input
-              type="time"
-              value={openTime}
-              onChange={(e) => setOpenTime(e.target.value)}
-              className="w-full min-h-[44px] px-3 rounded-xl bg-[#0B0B0D] border border-[#26262E] text-sm font-mono text-[#F4F3EF] focus:outline-none focus:border-[#D4A044]"
-            />
+            <TimeSelect12h value={openTime} onChange={setOpenTime} ariaLabel="Hora de apertura" />
           </div>
           <div>
             <label className="block text-xs text-[#A1A1AA] mb-1">Cierre</label>
-            <input
-              type="time"
-              value={closeTime}
-              onChange={(e) => setCloseTime(e.target.value)}
-              className="w-full min-h-[44px] px-3 rounded-xl bg-[#0B0B0D] border border-[#26262E] text-sm font-mono text-[#F4F3EF] focus:outline-none focus:border-[#D4A044]"
-            />
+            <TimeSelect12h value={closeTime} onChange={setCloseTime} ariaLabel="Hora de cierre" />
           </div>
           <div>
             <label className="block text-xs text-[#A1A1AA] mb-1">Inicio almuerzo</label>
-            <input
-              type="time"
+            <TimeSelect12h
               value={breakStart}
-              onChange={(e) => setBreakStart(e.target.value)}
-              className="w-full min-h-[44px] px-3 rounded-xl bg-[#0B0B0D] border border-[#26262E] text-sm font-mono text-[#F4F3EF] focus:outline-none focus:border-[#D4A044]"
+              onChange={setBreakStart}
+              allowEmpty
+              emptyLabel="Sin almuerzo"
+              ariaLabel="Inicio de almuerzo"
             />
           </div>
           <div>
             <label className="block text-xs text-[#A1A1AA] mb-1">Fin almuerzo</label>
-            <input
-              type="time"
+            <TimeSelect12h
               value={breakEnd}
-              onChange={(e) => setBreakEnd(e.target.value)}
-              className="w-full min-h-[44px] px-3 rounded-xl bg-[#0B0B0D] border border-[#26262E] text-sm font-mono text-[#F4F3EF] focus:outline-none focus:border-[#D4A044]"
+              onChange={setBreakEnd}
+              allowEmpty
+              emptyLabel="Sin almuerzo"
+              ariaLabel="Fin de almuerzo"
             />
           </div>
           <div className="col-span-2 sm:col-span-1">
@@ -312,7 +305,7 @@ export function SettingsTab({
             <select
               value={slotIntervalMin}
               onChange={(e) => setSlotIntervalMin(e.target.value)}
-              className="w-full min-h-[44px] px-3 rounded-xl bg-[#0B0B0D] border border-[#26262E] text-sm font-mono text-[#F4F3EF] focus:outline-none focus:border-[#D4A044]"
+              className="w-full min-h-[46px] px-3 rounded-xl bg-[#0B0B0D] border border-[#26262E] text-sm font-medium tabular-nums text-[#F4F3EF] focus:outline-none focus:border-[#D4A044]"
             >
               <option value="15">15 min</option>
               <option value="20">20 min</option>
@@ -322,6 +315,14 @@ export function SettingsTab({
             </select>
           </div>
         </div>
+        <p className="text-xs text-[#A1A1AA]">
+          Horario actual: <strong className="text-[#E5B45B]">{formatDisplayTime(openTime)} a {formatDisplayTime(closeTime)}</strong>
+          {breakStart && breakEnd ? (
+            <> · Almuerzo: {formatDisplayTime(breakStart)} a {formatDisplayTime(breakEnd)}</>
+          ) : (
+            <> · Corrido</>
+          )}
+        </p>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
           <div>

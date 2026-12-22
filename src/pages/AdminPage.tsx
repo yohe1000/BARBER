@@ -24,6 +24,8 @@ import {
 import {
   addDaysToSubscription,
   formatShortExpiry,
+  formatTimeRange,
+  getDaysUntilExpiry,
   getShopStatus,
   getShopStatusLabel,
 } from '../lib/scheduling';
@@ -474,6 +476,8 @@ export function AdminPage() {
           {filteredShops.map((shop) => {
             const st = getShopStatus(shop);
             const busy = actionBusyId === shop.id;
+            const daysLeft = getDaysUntilExpiry(shop.subscription_ends_at);
+            const expiringSoon = st === 'activa' && daysLeft !== null && daysLeft >= 0 && daysLeft <= 5;
             const statusColorClass =
               st === 'activa'
                 ? 'text-[#4ADE80]'
@@ -494,12 +498,21 @@ export function AdminPage() {
                     <span className={`text-xs font-semibold ${statusColorClass}`}>
                       {getShopStatusLabel(st)}
                     </span>
+                    {expiringSoon && (
+                      <span className="text-xs font-medium text-[#E5B45B]">
+                        · Vence en {daysLeft} {daysLeft === 1 ? 'día' : 'días'}
+                      </span>
+                    )}
                   </div>
 
                   <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#A1A1AA]">
                     <span className="font-mono text-[#E5B45B]">/b/{shop.slug}</span>
                     <span aria-hidden="true">·</span>
                     <span>{shop.owner_name}</span>
+                    <span aria-hidden="true">·</span>
+                    <span className="tabular-nums">
+                      {formatTimeRange(shop.open_time, shop.close_time)}
+                    </span>
                     <span aria-hidden="true">·</span>
                     <span className="font-mono tabular-nums">
                       {shop.barber_count} barbero{shop.barber_count === 1 ? '' : 's'}

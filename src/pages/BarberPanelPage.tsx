@@ -44,6 +44,7 @@ import { SupabaseNotice } from '../components/SupabaseNotice';
 import { RevenueTab } from '../components/panel/RevenueTab';
 import { SettingsTab } from '../components/panel/SettingsTab';
 import { ShareQrTab } from '../components/panel/ShareQrTab';
+import { TimeSelect12h } from '../components/TimeSelect12h';
 
 type PanelTab = 'cola' | 'caja' | 'qr' | 'ajustes';
 
@@ -445,8 +446,8 @@ export function BarberPanelPage({ prefillSlug }: BarberPanelPageProps) {
       filteredAppointments.map((a) => {
         const svc = a.service_id ? serviceMap.get(a.service_id) : null;
         return [
-          normalizeTimeHHMM(a.start_time),
-          normalizeTimeHHMM(a.end_time),
+          formatDisplayTime(a.start_time),
+          formatDisplayTime(a.end_time),
           a.client_name,
           a.client_phone,
           barberMap.get(a.barber_id)?.name || '',
@@ -866,12 +867,12 @@ export function BarberPanelPage({ prefillSlug }: BarberPanelPageProps) {
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   {/* Time + Info */}
                   <div className="flex items-start gap-4 min-w-0">
-                    <div className="shrink-0 w-20 text-left">
-                      <p className="font-display text-3xl font-bold leading-none tabular-nums text-[#E5B45B]">
-                        {formatDisplayTime(appt.start_time).replace(' ', '')}
+                    <div className="shrink-0 w-28 text-left">
+                      <p className="font-display text-3xl font-bold leading-none tabular-nums text-[#E5B45B] whitespace-nowrap">
+                        {formatDisplayTime(appt.start_time)}
                       </p>
-                      <p className="font-mono text-[11px] text-[#71717A] tabular-nums mt-1">
-                        {normalizeTimeHHMM(appt.start_time)}–{normalizeTimeHHMM(appt.end_time)}
+                      <p className="text-[11px] text-[#A1A1AA] tabular-nums mt-1 whitespace-nowrap">
+                        hasta {formatDisplayTime(appt.end_time)}
                       </p>
                     </div>
 
@@ -1085,13 +1086,11 @@ export function BarberPanelPage({ prefillSlug }: BarberPanelPageProps) {
                 <label htmlFor="resched-time" className="block text-xs text-[#A1A1AA] mb-1">
                   Nueva hora
                 </label>
-                <input
+                <TimeSelect12h
                   id="resched-time"
-                  type="time"
-                  required
                   value={rescheduleTime}
-                  onChange={(e) => setRescheduleTime(e.target.value)}
-                  className="w-full min-h-[46px] px-3 rounded-xl bg-[#0B0B0D] border border-[#26262E] text-sm font-mono text-[#F4F3EF] focus:outline-none focus:border-[#D4A044]"
+                  onChange={setRescheduleTime}
+                  ariaLabel="Nueva hora"
                 />
               </div>
               <button
@@ -1319,13 +1318,11 @@ export function BarberPanelPage({ prefillSlug }: BarberPanelPageProps) {
                   <label htmlFor="block-time" className="block text-xs font-medium text-[#A1A1AA] mb-1.5">
                     Hora inicio
                   </label>
-                  <input
+                  <TimeSelect12h
                     id="block-time"
-                    type="time"
-                    required
                     value={blockStartTime}
-                    onChange={(e) => setBlockStartTime(e.target.value)}
-                    className="w-full min-h-[46px] px-2.5 rounded-xl bg-[#0B0B0D] border border-[#26262E] text-sm font-mono text-[#F4F3EF] focus:outline-none focus:border-[#D4A044]"
+                    onChange={setBlockStartTime}
+                    ariaLabel="Hora de inicio"
                   />
                 </div>
                 <div className="col-span-1">

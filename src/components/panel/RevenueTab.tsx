@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { Download, Loader2, RefreshCw } from 'lucide-react';
 import { getSupabaseClient, isSupabaseConfigured } from '../../lib/supabase';
-import { getLocalDateString } from '../../lib/scheduling';
+import { formatDisplayTime, getLocalDateString } from '../../lib/scheduling';
 import { formatBs, formatUsd } from '../../lib/venezuela';
 import { downloadCsv } from '../../lib/export';
 import { Appointment, Barber, Barbershop, Service } from '../../types/database';
@@ -167,8 +167,8 @@ export function RevenueTab({ shop, barbers, services }: RevenueTabProps) {
       const price = svc ? Number(svc.price_usd) : 0;
       return [
         a.appointment_date,
-        a.start_time.slice(0, 5),
-        a.end_time.slice(0, 5),
+        formatDisplayTime(a.start_time),
+        formatDisplayTime(a.end_time),
         a.client_name,
         a.client_phone,
         barberMap.get(a.barber_id)?.name || '',

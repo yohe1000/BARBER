@@ -31,15 +31,24 @@ export function normalizeTimeHHMM(timeStr: string | null | undefined): string {
 }
 
 /**
- * Formatea hora 24h ("14:30") a formato legible venezolano ("2:30 p. m.").
+ * Formatea hora 24h ("14:30") a formato normal de 12 horas ("2:30 PM").
  */
 export function formatDisplayTime(timeStr: string): string {
+  if (!timeStr || !timeStr.trim()) return '';
   const mins = timeToMinutes(timeStr);
   const h24 = Math.floor(mins / 60);
   const m = mins % 60;
   const period = h24 >= 12 ? 'PM' : 'AM';
   const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
   return `${h12}:${String(m).padStart(2, '0')} ${period}`;
+}
+
+/**
+ * Formatea un rango de horas en formato normal de 12 horas ("9:00 AM – 8:00 PM").
+ */
+export function formatTimeRange(startStr: string, endStr: string): string {
+  if (!startStr || !endStr) return '';
+  return `${formatDisplayTime(startStr)} – ${formatDisplayTime(endStr)}`;
 }
 
 /**
@@ -79,6 +88,14 @@ export function formatShortExpiry(isoDate: string | null | undefined): string {
     month: 'short',
     year: 'numeric',
   }).format(d);
+}
+
+export function getDaysUntilExpiry(isoDate: string | null | undefined): number | null {
+  if (!isoDate) return null;
+  const d = new Date(isoDate);
+  if (Number.isNaN(d.getTime())) return null;
+  const diffMs = d.getTime() - Date.now();
+  return Math.ceil(diffMs / (1000 * 60 * 60 * 24));
 }
 
 export function isSubscriptionExpired(subscriptionEndsAt: string | null | undefined): boolean {
